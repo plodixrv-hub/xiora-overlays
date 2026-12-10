@@ -32,6 +32,24 @@ const CONFIG = {
     primeraVezSegundos: 60,  // segundos después de cargar en que sale por primera vez
   },
 
+  // Tarjeta de drops de Twitch (los nombres e imágenes van en la carpeta drops/)
+  drops: {
+    mostrar: true,
+    titulo: "Drops en Twitch",
+    color: "#B18CFF",
+    imagen: "logos/twitch.png",
+    segundosPorDrop: 3,      // cuánto se queda señalado cada drop
+    cadaCuantosMinutos: 10,
+    primeraVezSegundos: 30,
+    lista: [
+      { nombre: "RoT Epic Lootbox",   imagen: "drops/rot-epic-lootbox.png" },
+      { nombre: "Kirimari Avatar",    imagen: "drops/kirimari-avatar.png" },
+      { nombre: "RoT Lootbox",        imagen: "drops/rot-lootbox.png" },
+      { nombre: "Pachimattra Avatar", imagen: "drops/pachimattra-avatar.png" },
+      { nombre: "Pachiqueen Avatar",  imagen: "drops/pachiqueen-avatar.png" },
+    ],
+  },
+
   arriba: 1140,            // px desde arriba (debajo del juego y la música, antes de los comentarios)
   izquierda: 56,           // px desde la izquierda (si centrado es false)
   centrado: true,          // centra la tarjeta a lo ancho
@@ -62,6 +80,14 @@ const CONFIG = {
 
   /* barrita de tiempo dentro del marco */
   .frame.mid .timer{left:50%;transform:translateX(-50%)}
+  /* miniaturas de los drops */
+  .thumbs{position:absolute;right:22px;top:18px;height:76px;display:flex;gap:10px}
+  .thumbs img{width:76px;height:76px;border-radius:12px;object-fit:cover;opacity:0;
+    transform:translateY(16px) scale(.6);filter:saturate(.55) brightness(.7);
+    transition:transform .5s cubic-bezier(.34,1.5,.5,1), opacity .35s ease, filter .35s ease, box-shadow .35s ease}
+  .thumbs.in img{opacity:1;transform:none}
+  .thumbs.in img.act{transform:translateY(-4px) scale(1.14);filter:none;
+    box-shadow:0 0 0 3px var(--acc), 0 10px 22px rgba(0,0,0,.45)}
   .timer{position:absolute;left:12px;bottom:-1px;height:3px;border-radius:2px;background:var(--acc);
     width:0;opacity:.8;transition:background .5s ease}
 
@@ -138,7 +164,7 @@ const CONFIG = {
   function delays(l, step){ l.querySelectorAll('.ch').forEach((c,i)=>c.style.transitionDelay = (i*step)+'ms'); }
 
   // crea una tarjeta con contorno; items = [{titulo, texto, color, icono, segundos}]
-  function makeCard(items, extra){
+  function makeCard(items, extra, thumbs){
     const f = document.createElement('div'); f.className = 'frame';
     f.innerHTML = '<svg class="outline"><rect class="box" x="0" y="0" rx="12" ry="12" pathLength="1" style="stroke-dasharray:1;stroke-dashoffset:1"/>' +
       '<path class="half hl" pathLength="1" style="stroke-dasharray:1;stroke-dashoffset:1"/><path class="half hr" pathLength="1" style="stroke-dasharray:1;stroke-dashoffset:1"/>' +
@@ -166,6 +192,14 @@ const CONFIG = {
       d.innerHTML = '<svg viewBox="0 0 56 56">' + (ICONS[it.icono] || ICONS.stream).replace(/<(path|rect) /g,'<$1 pathLength="1" ') + '</svg>';
       const svg = d.firstChild; f.querySelector('.icon').appendChild(svg); return svg;
     });
+    let tw = null, timgs = [];
+    if (thumbs && thumbs.length){
+      tw = document.createElement('div'); tw.className = 'thumbs';
+      timgs = thumbs.map((src,i)=>{ const im = document.createElement('img'); im.src = src; im.alt = ''; tw.appendChild(im); return im; });
+      f.appendChild(tw);
+      extra = (extra||0) + thumbs.length*76 + (thumbs.length-1)*10 + 30;
+    }
+    const mark = i => timgs.forEach((t,j)=>t.classList.toggle('act', j===i));
     let W = 0; const H = 112;
     const ready = document.fonts.ready.then(()=>{
       W = Math.max(...lines.map(l=>l.scrollWidth)) + 100 + 36 + (extra||0);
@@ -193,13 +227,15 @@ const CONFIG = {
       halves.forEach(h => h.style.strokeDashoffset = 0);
       await wait(500);
       g.style.strokeDashoffset = 0;
-      icons[0].classList.add('on'); delays(lines[0], 28); lines[0].classList.add('in'); timer(items[0].segundos);
+      if (tw){ timgs.forEach((t,j)=>t.style.transitionDelay = (j*80)+'ms'); tw.classList.add('in');
+        setTimeout(()=>timgs.forEach(t=>t.style.transitionDelay = ''), 900); }
+      icons[0].classList.add('on'); delays(lines[0], 28); lines[0].classList.add('in'); timer(items[0].segundos); mark(0);
       await wait(items[0].segundos*1000);
       for (let i=1;i<items.length;i++){
         delays(lines[i-1], 14); lines[i-1].classList.add('out'); lines[i-1].classList.remove('in');
         icons[i-1].classList.remove('on');
         await wait(300);
-        acc(items[i].color); icons[i].classList.add('on');
+        acc(items[i].color); icons[i].classList.add('on'); mark(i);
         delays(lines[i], 28); lines[i].classList.add('in'); timer(items[i].segundos);
         const prev = lines[i-1]; setTimeout(()=>prev.classList.remove('out'), 700);
         await wait(items[i].segundos*1000);
@@ -207,6 +243,8 @@ const CONFIG = {
       const k = lines.length-1;
       delays(lines[k], 14); lines[k].classList.add('out'); lines[k].classList.remove('in');
       icons[k].classList.remove('on');
+      if (tw){ mark(-1); timgs.forEach((t,j)=>t.style.transitionDelay = ((timgs.length-1-j)*50)+'ms'); tw.classList.remove('in');
+        setTimeout(()=>timgs.forEach(t=>t.style.transitionDelay = ''), 900); }
       tm.style.transition = 'width .4s ease'; tm.style.width = '0px';
       g.style.strokeDashoffset = 1;
       await wait(300);
@@ -229,17 +267,23 @@ const CONFIG = {
   const run = fn => { queue = queue.then(fn); return queue; };
   const showRedes = () => run(()=> C.redes.length ? redes.play() : null);
   const showDisc  = () => disc && run(()=> disc.play());
+  const DR = C.drops || {};
+  const drops = (DR.mostrar && DR.lista && DR.lista.length) ? makeCard(
+    DR.lista.map(d=>({ titulo:DR.titulo||'Drops en Twitch', texto:d.nombre, color:DR.color||'#B18CFF', icono:'stream', imagen:DR.imagen, segundos:DR.segundosPorDrop||3 })),
+    0, DR.lista.map(d=>d.imagen)) : null;
+  const showDrops = () => drops && run(()=> drops.play());
 
   if (isOBS && location.hash.includes('rapido')){
     // dentro de la vista previa del overlay: salen rápido para que las veas
-    const loop = () => { showRedes(); showDisc(); }; setTimeout(()=>{ loop(); setInterval(loop, 45000); }, 2500);
+    const loop = () => { showRedes(); showDisc(); showDrops(); }; setTimeout(()=>{ loop(); setInterval(loop, 45000); }, 2500);
   } else if (isOBS){
     const min = 60000;
     setTimeout(()=>{ showRedes(); setInterval(showRedes, C.cadaCuantosMinutos*min); }, (C.primeraVezSegundos ?? 8)*1000);
     if (disc) setTimeout(()=>{ showDisc(); setInterval(showDisc, D.cadaCuantosMinutos*min); }, (D.primeraVezSegundos ?? 60)*1000);
+    if (drops) setTimeout(()=>{ showDrops(); setInterval(showDrops, (DR.cadaCuantosMinutos||10)*min); }, (DR.primeraVezSegundos ?? 30)*1000);
   } else {
     // vista previa: muestra las dos seguidas para que las veas
-    setTimeout(()=>{ showRedes(); showDisc(); }, q.has('shot') ? 300 : 1200);
+    setTimeout(()=>{ q.has('drops') ? showDrops() : (showRedes(), showDisc(), showDrops()); }, q.has('shot') ? 300 : 1200);
   }
 
   if (isOBS){
@@ -256,7 +300,8 @@ const CONFIG = {
     };
     addEventListener('resize', fit); fit();
     addEventListener('keydown', e=>{ if (e.code==='Space'){ e.preventDefault(); showRedes(); }
-      if (e.key.toLowerCase()==='d') showDisc(); });
+      if (e.key.toLowerCase()==='d') showDisc();
+      if (e.key.toLowerCase()==='t') showDrops(); });
   }
 })();
 </script>
