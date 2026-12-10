@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Conectar Spotify al overlay</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  :root{--bg:#15171D;--panel:#1D2028;--line:rgba(255,255,255,.14);--acc:#8C9EFF;--ok:#7FD99A;--err:#FF7A85}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:#EDEEF2;font:16px/1.55 system-ui,-apple-system,'Segoe UI',sans-serif}
+  main{max-width:720px;margin:0 auto;padding:48px 24px 80px}
+  h1{font-size:30px;margin:0 0 6px}
+  .lead{color:rgba(255,255,255,.65);margin:0 0 36px}
+  section{border:1.5px solid var(--line);border-radius:14px;padding:22px 24px;margin-bottom:18px;background:var(--panel)}
+  section.done{border-color:rgba(127,217,154,.5)}
+  h2{font-size:18px;margin:0 0 10px;display:flex;gap:12px;align-items:center}
+  h2 b{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--acc);color:#15171D;font-size:15px}
+  section.done h2 b{background:var(--ok)}
+  ol{margin:8px 0 0;padding-left:20px} li{margin:4px 0}
+  code{background:rgba(255,255,255,.08);padding:2px 7px;border-radius:6px;font-size:14px;word-break:break-all}
+  a{color:var(--acc)}
+  input,textarea{width:100%;background:#111318;color:#fff;border:1.5px solid var(--line);border-radius:10px;
+    padding:12px 14px;font:15px ui-monospace,Consolas,monospace;margin-top:10px}
+  textarea{min-height:84px;resize:vertical}
+  input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+  button{margin-top:12px;background:var(--acc);color:#15171D;border:0;border-radius:10px;padding:12px 18px;
+    font-weight:700;font-size:15px;cursor:pointer}
+  button.ghost{background:transparent;color:#fff;border:1.5px solid var(--line)}
+  .msg{margin-top:12px;font-size:15px}
+  .msg.ok{color:var(--ok)} .msg.err{color:var(--err)}
+  .result{display:none}
+  .copyrow{display:flex;gap:10px;align-items:flex-start}
+  .copyrow textarea{flex:1}
+  pre{white-space:pre-wrap;word-break:break-all;background:#111318;border:1.5px solid var(--line);border-radius:10px;padding:14px;font-size:13px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Conectar Spotify al overlay</h1>
+  <p class="lead">Esto se hace una sola vez. Al final te doy dos datos para pegar en el overlay.</p>
+
+  <section id="s1">
+    <h2><b>1</b>Crea tu app en Spotify</h2>
+    <ol>
+      <li>Entra a <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">developer.spotify.com/dashboard</a> con tu cuenta Premium y acepta los términos si te los pide.</li>
+      <li>Dale a <b>Create app</b>. Nombre y descripción: lo que quieras (ej. "overlay xiora").</li>
+      <li>En <b>Redirect URIs</b> pega exactamente esto y dale <b>Add</b>:<br><code id="redir"></code></li>
+      <li>En "Which API/SDKs are you planning to use?" marca <b>Web API</b>. Guarda.</li>
+      <li>Abre la app, entra a <b>Settings</b> y copia el <b>Client ID</b>.</li>
+    </ol>
+    <input id="cid" placeholder="Pega aquí tu Client ID" autocomplete="off" spellcheck="false">
+  </section>
+
+  <section id="s2">
+    <h2><b>2</b>Inicia sesión y autoriza</h2>
+    <p id="p2"></p>
+    <button id="login">Iniciar sesión con Spotify</button>
+    <div class="msg" id="m2"></div>
+  </section>
+
+  <section id="s3">
+    <h2><b>3</b>Pega la dirección que copiaste</h2>
+    <textarea id="url" placeholder="http://127.0.0.1:8888/callback?code=..."></textarea>
+    <button id="go">Conectar</button>
+    <div class="msg" id="m3"></div>
+  </section>
+
+  <section id="s4" class="result">
+    <h2><b>4</b>Listo</h2>
+    <p id="p4"></p>
+    <pre id="snippet"></pre>
+    <button id="copy">Copiar</button>
+    <div class="msg" id="m4"></div>
+    <p style="color:rgba(255,255,255,.6);font-size:14px;margin-top:16px">No compartas esto ni lo muestres en stream: con estos datos se puede ver qué escuchas.</p>
+  </section>
+
+  <section id="fallback" class="result">
+    <h2><b>!</b>Plan B</h2>
+    <p>Tu navegador no dejó hacer el último paso desde esta página. Abre <b>PowerShell</b> (tecla Windows, escribe "powershell"), pega este comando y dale Enter. Te va a mostrar el <code>refresh_token</code>. Tu dirección del overlay queda así: <code>.../xiora-overlay-juego.html#cid=TU_CLIENT_ID&amp;rt=ESE_TOKEN</code></p>
+    <pre id="ps"></pre>
+    <button id="copyps" class="ghost">Copiar comando</button>
+  </section>
+</main>
+
+<script>
+const HOSTED = location.protocol === 'https:';
+const REDIRECT = HOSTED ? location.origin + location.pathname : 'http://127.0.0.1:8888/callback';
+const SCOPES = 'user-read-currently-playing user-read-playback-state';
+const $ = id => document.getElementById(id);
+const store = { get(k){ try{ return localStorage.getItem(k) }catch(e){ return null } },
+                set(k,v){ try{ localStorage.setItem(k,v) }catch(e){} } };
+let mem = {}; const save = (k,v) => { mem[k]=v; store.set(k,v); }; const load = k => mem[k] || store.get(k);
+
+$('redir').textContent = REDIRECT;
+$('p2').innerHTML = HOSTED
+  ? 'Te va a llevar a Spotify. Acepta los permisos y regresas aquí solo.'
+  : 'Se abre una pestaña de Spotify. Acepta, y te va a mandar a una página que <b>no carga</b> (es normal). Copia la dirección completa de esa página, la que empieza con <code>http://127.0.0.1:8888/callback?code=</code>.';
+if (HOSTED) $('s3').style.display = 'none';
+$('cid').value = load('sp_cid') || '';
+
+function b64url(buf){ return btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
+function randomString(n){ const c='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~';
+  return [...crypto.getRandomValues(new Uint8Array(n))].map(x=>c[x % c.length]).join(''); }
+function msg(id, text, kind){ $(id).className = 'msg ' + (kind||''); $(id).textContent = text; }
+
+$('login').onclick = async () => {
+  const cid = $('cid').value.trim();
+  if (!/^[0-9a-f]{32}$/i.test(cid)) return msg('m2','Revisa el Client ID del paso 1: son 32 letras y números.','err');
+  save('sp_cid', cid);
+  const verifier = randomString(64); save('sp_verifier', verifier);
+  const challenge = b64url(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)));
+  const u = new URL('https://accounts.spotify.com/authorize');
+  u.search = new URLSearchParams({ client_id:cid, response_type:'code', redirect_uri:REDIRECT,
+    code_challenge_method:'S256', code_challenge:challenge, scope:SCOPES }).toString();
+  if (HOSTED){ location.href = u.toString(); return; }
+  window.open(u.toString(), '_blank');
+  $('s1').classList.add('done');
+  msg('m2','Listo, se abrió Spotify en otra pestaña. Cuando aceptes, copia la dirección de la página que no carga.','ok');
+};
+
+async function exchange(code, where){
+  const cid = load('sp_cid') || $('cid').value.trim(), verifier = load('sp_verifier');
+  if (!cid || !verifier) return msg(where,'Haz primero el paso 2 desde esta misma página.','err');
+  $('s1').classList.add('done'); $('s2').classList.add('done');
+  msg(where,'Conectando…');
+  try{
+    const r = await fetch('https://accounts.spotify.com/api/token', { method:'POST',
+      headers:{'Content-Type':'application/x-www-form-urlencoded'},
+      body:new URLSearchParams({ grant_type:'authorization_code', code, redirect_uri:REDIRECT, client_id:cid, code_verifier:verifier }) });
+    const j = await r.json();
+    if (!r.ok || !j.refresh_token) throw new Error(j.error_description || j.error || ('HTTP '+r.status));
+    msg(where,'¡Conectado!','ok'); showResult(cid, j.refresh_token);
+  }catch(e){
+    if (/invalid/i.test(e.message)) return msg(where,'Spotify rechazó el código ('+e.message+'). Los códigos duran pocos minutos y sirven una vez: repite el paso 2.','err');
+    msg(where,'No se pudo desde aquí ('+e.message+'). Usa el Plan B de abajo.','err');
+    $('ps').textContent = `$r = Invoke-RestMethod -Method Post -Uri "https://accounts.spotify.com/api/token" -Body @{grant_type="authorization_code"; code="${code}"; redirect_uri="${REDIRECT}"; client_id="${cid}"; code_verifier="${verifier}"}; $r.refresh_token`;
+    $('fallback').style.display='block';
+  }
+}
+
+$('go').onclick = () => {
+  let code=null, err=null;
+  try{ const p = new URL($('url').value.trim()).searchParams; code=p.get('code'); err=p.get('error'); }catch(e){}
+  if (err) return msg('m3','Spotify dijo: '+err+'. Repite el paso 2 y acepta los permisos.','err');
+  if (!code) return msg('m3','No encontré el código. Pega la dirección completa que empieza con http://127.0.0.1:8888/callback?code=','err');
+  exchange(code,'m3');
+};
+
+// regreso de Spotify (modo en línea)
+(function(){
+  const p = new URLSearchParams(location.search);
+  if (!p.get('code') && !p.get('error')) return;
+  history.replaceState(null, '', location.pathname);
+  if (p.get('error')) return msg('m2','Spotify dijo: '+p.get('error')+'. Vuelve a intentarlo y acepta los permisos.','err');
+  exchange(p.get('code'),'m2');
+})();
+
+function showResult(cid, rt){
+  $('s3').classList.add('done');
+  if (HOSTED){
+    const url = new URL('xiora-overlay-juego.html', location.href).toString().split('#')[0] + '#cid=' + cid + '&rt=' + encodeURIComponent(rt);
+    $('p4').innerHTML = 'Esta es la dirección de tu overlay con Spotify conectado. En TikTok Studio, en la fuente <b>Link</b> del overlay, borra la dirección vieja y pega esta:';
+    $('snippet').textContent = url;
+  } else {
+    $('p4').innerHTML = 'Agrega esto al final de la dirección de tu overlay en TikTok Studio (justo después de <code>.html</code>):';
+    $('snippet').textContent = '#cid=' + cid + '&rt=' + encodeURIComponent(rt);
+  }
+  $('s4').style.display='block'; $('s4').scrollIntoView({behavior:'smooth'});
+}
+$('copy').onclick = async () => { try{ await navigator.clipboard.writeText($('snippet').textContent); msg('m4','Copiado.','ok'); }catch(e){ msg('m4','Selecciónalo y cópialo a mano.'); } };
+$('copyps').onclick = async () => { try{ await navigator.clipboard.writeText($('ps').textContent); }catch(e){} };
+</script>
+</body>
+</html>
