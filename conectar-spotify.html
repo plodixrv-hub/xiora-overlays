@@ -48,7 +48,7 @@
       <li>En "Which API/SDKs are you planning to use?" marca <b>Web API</b>. Guarda.</li>
       <li>Abre la app, entra a <b>Settings</b> y copia el <b>Client ID</b>.</li>
     </ol>
-    <input id="cid" placeholder="Pega aquí tu Client ID" autocomplete="off" spellcheck="false">
+    <input id="cid" aria-label="Client ID de Spotify" placeholder="Pega aquí tu Client ID" autocomplete="off" spellcheck="false">
   </section>
 
   <section id="s2">
@@ -60,7 +60,7 @@
 
   <section id="s3">
     <h2><b>3</b>Pega la dirección que copiaste</h2>
-    <textarea id="url" placeholder="http://127.0.0.1:8888/callback?code=..."></textarea>
+    <textarea id="url" aria-label="Dirección a la que te mandó Spotify" placeholder="http://127.0.0.1:8888/callback?code=..."></textarea>
     <button id="go">Conectar</button>
     <div class="msg" id="m3"></div>
   </section>

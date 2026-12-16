@@ -1,0 +1,322 @@
+{
+  "version": 1,
+  "targets": [
+    "xiora-overlay-juego.html",
+    "xiora-redes-contorno.html",
+    "conectar-spotify.html"
+  ],
+  "items": [
+    {
+      "kind": "file",
+      "value": "xiora-overlay-juego.html",
+      "file": "xiora-overlay-juego.html",
+      "line": 1
+    },
+    {
+      "kind": "id",
+      "value": "stage",
+      "line": 240,
+      "file": "xiora-overlay-juego.html"
+    },
+    {
+      "kind": "id",
+      "value": "bg",
+      "line": 243,
+      "file": "xiora-overlay-juego.html"
+    },
+    {
+      "kind": "id",
+      "value": "ambA",
+      "line": 244,
+      "file": "xiora-overlay-juego.html"
+    },
+    {
+      "kind": "id",
+      "value": "ambB",
+      "line": 244,
+      "file": "xiora-overlay-juego.html"
+    },
+    {
+      "kind": "id",
+      "value": "tex",
+      "line": 247,
+      "file": "xiora-overlay-juego.html"
+    },
+    {
+      "kind": "id",
+      "value": "pts",
+      "line": 249,
+      "file": "xiora-overlay-juego.html"
+    },
+    {
+      "kind": "id",
+      "value": "grain",
+      "line": 250,
+      "file": "xiora-overlay-juego.html"
+    },
+    {
+      "kind": "id",
+      "value": "wm",
+      "line": 251,
+      "file": "xiora-overlay-juego.html"
+    },
+    {
+      "kind": "id",
+      "value": "wm2",
+      "line": 251,
+      "file": "xiora-overlay-juego.html"
+    },
+    {
+      "kind": "id",
+      "value": "frame",
+      "line": 254,
+      "file": "xiora-overlay-juego.html"
+    },
+    {
+      "kind": "id",
+      "value": "fsvg",
+      "line": 257,
+      "file": "xiora-overlay-juego.html"
+    },
+    {
+      "kind": "id",
+      "value": "edge",
+      "line": 257,
+      "file": "xiora-overlay-juego.html"
+    },
+    {
+      "kind": "id",
+      "value": "head",
+      "line": 261,
+      "file": "xiora-overlay-juego.html"
+    },
+    {
+      "kind": "id",
+      "value": "live",
+      "line": 263,
+      "file": "xiora-overlay-juego.html"
+    },
+    {
+      "kind": "id",
+      "value": "uptime",
+      "line": 263,
+      "file": "xiora-overlay-juego.html"
+    },
+    {
+      "kind": "id",
+      "value": "sep",
+      "line": 264,
+      "file": "xiora-overlay-juego.html"
+    },
+    {
+      "kind": "id",
+      "value": "clock",
+      "line": 265,
+      "file": "xiora-overlay-juego.html"
+    },
+    {
+      "kind": "id",
+      "value": "word",
+      "line": 267,
+      "file": "xiora-overlay-juego.html"
+    },
+    {
+      "kind": "id",
+      "value": "music",
+      "line": 272,
+      "file": "xiora-overlay-juego.html"
+    },
+    {
+      "kind": "id",
+      "value": "pr",
+      "line": 274,
+      "file": "xiora-overlay-juego.html"
+    },
+    {
+      "kind": "id",
+      "value": "cover",
+      "line": 275,
+      "file": "xiora-overlay-juego.html"
+    },
+    {
+      "kind": "id",
+      "value": "flash",
+      "line": 275,
+      "file": "xiora-overlay-juego.html"
+    },
+    {
+      "kind": "id",
+      "value": "song",
+      "line": 278,
+      "file": "xiora-overlay-juego.html"
+    },
+    {
+      "kind": "id",
+      "value": "artist",
+      "line": 279,
+      "file": "xiora-overlay-juego.html"
+    },
+    {
+      "kind": "id",
+      "value": "tNow",
+      "line": 280,
+      "file": "xiora-overlay-juego.html"
+    },
+    {
+      "kind": "id",
+      "value": "tDur",
+      "line": 280,
+      "file": "xiora-overlay-juego.html"
+    },
+    {
+      "kind": "id",
+      "value": "redes",
+      "line": 285,
+      "file": "xiora-overlay-juego.html"
+    },
+    {
+      "kind": "id",
+      "value": "note",
+      "line": 286,
+      "file": "xiora-overlay-juego.html"
+    },
+    {
+      "kind": "file",
+      "value": "xiora-redes-contorno.html",
+      "file": "xiora-redes-contorno.html",
+      "line": 1
+    },
+    {
+      "kind": "id",
+      "value": "stage",
+      "line": 131,
+      "file": "xiora-redes-contorno.html"
+    },
+    {
+      "kind": "file",
+      "value": "conectar-spotify.html",
+      "file": "conectar-spotify.html",
+      "line": 1
+    },
+    {
+      "kind": "link",
+      "value": "https://developer.spotify.com/dashboard",
+      "line": 45,
+      "file": "conectar-spotify.html"
+    },
+    {
+      "kind": "id",
+      "value": "s1",
+      "line": 42,
+      "file": "conectar-spotify.html"
+    },
+    {
+      "kind": "id",
+      "value": "redir",
+      "line": 47,
+      "file": "conectar-spotify.html"
+    },
+    {
+      "kind": "id",
+      "value": "cid",
+      "line": 51,
+      "file": "conectar-spotify.html"
+    },
+    {
+      "kind": "id",
+      "value": "s2",
+      "line": 54,
+      "file": "conectar-spotify.html"
+    },
+    {
+      "kind": "id",
+      "value": "p2",
+      "line": 56,
+      "file": "conectar-spotify.html"
+    },
+    {
+      "kind": "id",
+      "value": "login",
+      "line": 57,
+      "file": "conectar-spotify.html"
+    },
+    {
+      "kind": "id",
+      "value": "m2",
+      "line": 58,
+      "file": "conectar-spotify.html"
+    },
+    {
+      "kind": "id",
+      "value": "s3",
+      "line": 61,
+      "file": "conectar-spotify.html"
+    },
+    {
+      "kind": "id",
+      "value": "url",
+      "line": 63,
+      "file": "conectar-spotify.html"
+    },
+    {
+      "kind": "id",
+      "value": "go",
+      "line": 64,
+      "file": "conectar-spotify.html"
+    },
+    {
+      "kind": "id",
+      "value": "m3",
+      "line": 65,
+      "file": "conectar-spotify.html"
+    },
+    {
+      "kind": "id",
+      "value": "s4",
+      "line": 68,
+      "file": "conectar-spotify.html"
+    },
+    {
+      "kind": "id",
+      "value": "p4",
+      "line": 70,
+      "file": "conectar-spotify.html"
+    },
+    {
+      "kind": "id",
+      "value": "snippet",
+      "line": 71,
+      "file": "conectar-spotify.html"
+    },
+    {
+      "kind": "id",
+      "value": "copy",
+      "line": 72,
+      "file": "conectar-spotify.html"
+    },
+    {
+      "kind": "id",
+      "value": "m4",
+      "line": 73,
+      "file": "conectar-spotify.html"
+    },
+    {
+      "kind": "id",
+      "value": "fallback",
+      "line": 77,
+      "file": "conectar-spotify.html"
+    },
+    {
+      "kind": "id",
+      "value": "ps",
+      "line": 80,
+      "file": "conectar-spotify.html"
+    },
+    {
+      "kind": "id",
+      "value": "copyps",
+      "line": 81,
+      "file": "conectar-spotify.html"
+    }
+  ]
+}
